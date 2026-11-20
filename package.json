@@ -21,15 +21,13 @@
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/drizzle-adapter": "^1.7.26",
-    "@hugeicons/core-free-icons": "^4.4.0",
-    "@hugeicons/react": "^1.1.10",
     "@tanstack/react-devtools": "^0.10.15",
     "@tanstack/react-form-devtools": "^0.2.34",
     "@tanstack/react-form-nextjs": "^1.33.5",
     "@tanstack/react-table": "^9.3.1",
     "@tanstack/react-table-devtools": "^9.3.2",
     "@varlock/nextjs-integration": "^2.0.0",
-    "better-auth": "~1.7.26",
+    "better-auth": "^1.7.26",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "1.0.0-rc.5",
@@ -62,7 +60,7 @@
     "oxlint-tsgolint": "^7.0.2006",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "ultracite": "8.3.1"
+    "ultracite": "^8.3.1"
   },
   "overrides": {
     "@next/env": "npm:@varlock/nextjs-integration"
