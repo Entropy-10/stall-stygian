@@ -1,0 +1,2 @@
+export const CHARACTER_COSTS_LENGTH = 7
+export const WEAPON_COSTS_LENGTH = 5
