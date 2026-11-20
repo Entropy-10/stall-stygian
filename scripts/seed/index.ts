@@ -8,12 +8,16 @@ import {
   CHARACTER_COSTS_LENGTH,
   WEAPON_COSTS_LENGTH,
   characters,
+  players,
+  teams,
+  users,
   weapons
 } from "@/db/schema"
 
 import { getCharacterCosts } from "./gsheets"
 import { slugify } from "./helpers"
 import { ELEMENT_TYPE_MAP, WEAPON_TYPE_MAP } from "./mappings"
+import { playerRows, teamRows, userRows } from "./teams"
 
 const db = drizzle(ENV.DATABASE_URL)
 
@@ -78,6 +82,38 @@ const insertedWeapons = await db
 
 console.log(
   `Inserted ${insertedCharacters.length} characters and ${insertedWeapons.length} weapons`
+)
+
+const { usersCount, teamsCount, playersCount } = await db.transaction(
+  async (tx) => {
+    const insertedUsers = await tx
+      .insert(users)
+      .values(userRows)
+      .onConflictDoNothing({ target: users.id })
+      .returning({ id: users.id })
+
+    const insertedTeams = await tx
+      .insert(teams)
+      .values(teamRows)
+      .onConflictDoNothing({ target: teams.id })
+      .returning({ id: teams.id })
+
+    const insertedPlayers = await tx
+      .insert(players)
+      .values(playerRows)
+      .onConflictDoNothing({ target: players.id })
+      .returning({ id: players.id })
+
+    return {
+      usersCount: insertedUsers.length,
+      teamsCount: insertedTeams.length,
+      playersCount: insertedPlayers.length
+    }
+  }
+)
+
+console.log(
+  `Inserted ${usersCount} users, ${teamsCount} teams and ${playersCount} players`
 )
 
 await db.$client.end()
