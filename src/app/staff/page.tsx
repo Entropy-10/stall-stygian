@@ -11,7 +11,7 @@ async function StaffOverview() {
 export default function StaffPage() {
   return (
     <div className="flex flex-col items-start gap-4">
-      <h2 className="text-xl font-bold tracking-tight">Overview</h2>
+      <h2 className="text-xl font-bold">Overview</h2>
       <Suspense>
         <StaffOverview />
       </Suspense>

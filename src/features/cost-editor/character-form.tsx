@@ -2,7 +2,7 @@
 
 import { createContext, use } from "react"
 
-import { useForm } from "@tanstack/react-form-nextjs"
+import { useForm } from "@tanstack/react-form"
 import { toast } from "sonner"
 import * as v from "valibot"
 
@@ -12,7 +12,7 @@ import type { Character } from "@/db/schema"
 
 import { updateCharacter } from "./actions"
 
-const costSchema = v.pipe(
+const CostSchema = v.pipe(
   v.string(),
   v.trim(),
   v.nonEmpty(),
@@ -21,12 +21,12 @@ const costSchema = v.pipe(
   v.minValue(0)
 )
 
-const characterFormSchema = v.object({
+const CharacterFormSchema = v.object({
   draftable: v.boolean(),
-  costs: v.array(costSchema)
+  costs: v.array(CostSchema)
 })
 
-type CharacterChanges = v.InferOutput<typeof characterFormSchema>
+type CharacterChanges = v.InferOutput<typeof CharacterFormSchema>
 
 function toFormValues({ draftable, costs }: CharacterChanges) {
   return { draftable, costs: costs.map((cost) => cost.toFixed(2)) }
@@ -35,9 +35,9 @@ function toFormValues({ draftable, costs }: CharacterChanges) {
 export function useCharacterForm(character: Character) {
   return useForm({
     defaultValues: toFormValues(character),
-    validators: { onChange: characterFormSchema },
+    validators: { onChange: CharacterFormSchema },
     onSubmit: async ({ value, formApi }) => {
-      const changes = v.parse(characterFormSchema, value)
+      const changes = v.parse(CharacterFormSchema, value)
 
       const { error } = await updateCharacter({
         id: character.id,
@@ -46,8 +46,7 @@ export function useCharacterForm(character: Character) {
 
       if (error) {
         toast.error(error)
-        formApi.reset()
-        return
+        return formApi.reset()
       }
 
       formApi.reset(toFormValues(changes))

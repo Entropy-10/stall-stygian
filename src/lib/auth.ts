@@ -27,3 +27,6 @@ export const auth = betterAuth({
   },
   plugins: [adminPlugin({ ac, roles }), nextCookies()]
 })
+
+export type Session = typeof auth.$Infer.Session
+export type SessionUser = typeof auth.$Infer.Session.user

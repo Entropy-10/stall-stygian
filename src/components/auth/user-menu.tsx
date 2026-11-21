@@ -81,5 +81,12 @@ export function UserMenu({
 }
 
 export function UserMenuSkeleton() {
-  return <Skeleton className="h-9 w-36" />
+  return (
+    <div aria-busy className="flex h-9 items-center gap-1.5 px-2.5">
+      <Skeleton className="size-6 rounded-full" />
+      <Skeleton className="h-4 w-20" />
+      <Skeleton className="h-4 w-12 rounded-full" />
+      <Skeleton className="size-4" />
+    </div>
+  )
 }

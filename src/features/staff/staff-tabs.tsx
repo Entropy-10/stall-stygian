@@ -6,8 +6,11 @@ import type { Route } from "next"
 
 import { cn } from "cn"
 
+import { Skeleton } from "@/components/ui/skeleton"
+
 const tabs: { segment: string | null; href: Route; label: string }[] = [
   { segment: null, href: "/staff", label: "Overview" },
+  { segment: "matches", href: "/staff/matches", label: "Matches" },
   { segment: "costs", href: "/staff/costs", label: "Costs" }
 ]
 
@@ -36,5 +39,19 @@ export function StaffTabs() {
         )
       })}
     </nav>
+  )
+}
+
+const skeletonWidths = ["w-16", "w-14", "w-10"]
+
+export function StaffTabsSkeleton() {
+  return (
+    <div aria-busy className="flex gap-6 border-b">
+      {skeletonWidths.map((width) => (
+        <div key={width} className="px-0.5 pb-3">
+          <Skeleton className={cn("my-0.5 h-4", width)} />
+        </div>
+      ))}
+    </div>
   )
 }

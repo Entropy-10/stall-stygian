@@ -1,9 +1,9 @@
 import { canModifySettings, requireStaff } from "@/lib/auth.server"
 
-import { CostsList } from "./costs-list"
+import { CostsTable } from "./costs-table"
 import { getCharacters } from "./queries"
 
-export async function CostsListWrapper() {
+export async function CostsTableWrapper() {
   await requireStaff()
 
   const [characters, editable] = await Promise.all([
@@ -11,5 +11,5 @@ export async function CostsListWrapper() {
     canModifySettings()
   ])
 
-  return <CostsList characters={characters} editable={editable} />
+  return <CostsTable characters={characters} editable={editable} />
 }

@@ -147,3 +147,33 @@ export const playerWeapons = d.snakeCase.table(
     d.check("player_weapons_ref", sql`${t.refinement} between 1 and 5`)
   ]
 )
+
+export const matchStatusEnum = d.pgEnum("match_status", [
+  "scheduled",
+  "drafting",
+  "runs",
+  "completed"
+])
+
+export const matches = d.snakeCase.table(
+  "matches",
+  {
+    id,
+    name: d.text().notNull(),
+    team1Id: d
+      .text()
+      .notNull()
+      .references(() => teams.id),
+    team2Id: d
+      .text()
+      .notNull()
+      .references(() => teams.id),
+    refereeUserId: d.text().references(() => users.id),
+    status: matchStatusEnum().notNull(),
+    startsAt: d.timestamp({ withTimezone: true }).notNull(),
+    ...timestamps
+  },
+  (t) => [d.check("matches_distinct_teams", sql`${t.team1Id} <> ${t.team2Id}`)]
+)
+export const MatchSchema = createSelectSchema(matches)
+export type Match = typeof matches.$inferSelect

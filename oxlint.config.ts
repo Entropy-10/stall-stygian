@@ -8,6 +8,8 @@ export default defineConfig({
   extends: [core, react, next],
   ignorePatterns: core.ignorePatterns,
   rules: {
+    "eslint/no-shadow": "off",
+    "react/jsx-no-constructed-context-values": "off",
     "eslint/curly": "off",
     "eslint/func-style": "off",
     "eslint/no-inline-comments": "off",
