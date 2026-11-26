@@ -1,7 +1,7 @@
+import { getCharacters } from "@/features/characters/queries"
 import { canModifySettings, requireStaff } from "@/lib/auth.server"
 
 import { CostsTable } from "./costs-table"
-import { getCharacters } from "./queries"
 
 export async function CostsTableWrapper() {
   await requireStaff()

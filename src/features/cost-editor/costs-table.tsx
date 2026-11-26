@@ -14,7 +14,6 @@ import { CharacterAvatar } from "@/components/ui/character-avatar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TableBody, TableHeader, TableRow } from "@/components/ui/table"
 import type { Character } from "@/db/schema"
-import { CHARACTER_COSTS_LENGTH } from "@/db/schema/constants"
 import {
   CharacterFormContext,
   CostField,
@@ -22,6 +21,7 @@ import {
   DraftableField,
   useCharacterForm
 } from "@/features/cost-editor/character-form"
+import { CHARACTER_COSTS_LENGTH } from "@/lib/genshin"
 
 const columnHelper = createAppColumnHelper<Character>()
 

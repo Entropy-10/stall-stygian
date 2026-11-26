@@ -6,8 +6,9 @@ import { eq } from "drizzle-orm"
 import * as v from "valibot"
 
 import { db } from "@/db"
-import { CHARACTER_COSTS_LENGTH, characters } from "@/db/schema"
+import { characters } from "@/db/schema"
 import { authorizeSettingsChange } from "@/lib/auth.server"
+import { CHARACTER_COSTS_LENGTH } from "@/lib/genshin"
 
 const updateCharacterSchema = v.object({
   id: v.string(),

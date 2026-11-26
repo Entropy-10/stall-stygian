@@ -4,6 +4,8 @@ import { cacheLife } from "next/cache"
 import { headers } from "next/headers"
 import { forbidden, unauthorized } from "next/navigation"
 
+import { db } from "@/db"
+
 import { auth } from "./auth"
 
 type Permissions = Record<string, string[]>
@@ -53,6 +55,25 @@ export function canModifySettings() {
   return hasPermission("settings", "modify")
 }
 
+export async function getCurrentPlayerId() {
+  "use cache: private"
+  cacheLife("default")
+
+  const user = await getSessionUser()
+  if (!user) return null
+
+  const player = await db.query.players.findFirst({
+    where: { userId: user.id },
+    columns: { id: true }
+  })
+
+  return player?.id ?? null
+}
+
+export async function requireUser() {
+  if (!(await getCurrentUser())) unauthorized()
+}
+
 export async function requireStaff() {
   if (!(await getCurrentUser())) unauthorized()
   if (!(await isStaff())) forbidden()
@@ -64,4 +85,36 @@ export async function authorizeSettingsChange() {
 
   const allowed = await checkPermissions(user.id, { settings: ["modify"] })
   if (!allowed) forbidden()
+}
+
+async function canEditPlayerBox(userId: string, playerId: string) {
+  const player = await db.query.players.findFirst({
+    where: { id: playerId },
+    columns: { userId: true },
+    with: { team: { columns: { captainUserId: true } } }
+  })
+  if (!player) return false
+
+  if (player.userId === userId || player.team.captainUserId === userId) {
+    return true
+  }
+
+  return await checkPermissions(userId, { settings: ["modify"] })
+}
+
+export async function canEditBox(playerId: string) {
+  "use cache: private"
+  cacheLife("default")
+
+  const user = await getSessionUser()
+  if (!user) return false
+
+  return await canEditPlayerBox(user.id, playerId)
+}
+
+export async function authorizeBoxChange(playerId: string) {
+  const user = await getSessionUser()
+  if (!user) unauthorized()
+
+  if (!(await canEditPlayerBox(user.id, playerId))) forbidden()
 }

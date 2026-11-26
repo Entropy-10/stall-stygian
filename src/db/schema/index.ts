@@ -3,12 +3,20 @@ import * as d from "drizzle-orm/pg-core"
 import { createSelectSchema } from "drizzle-orm/valibot"
 import * as v from "valibot"
 
+import {
+  CHARACTER_COSTS_LENGTH,
+  CHARACTER_LEVELS,
+  DEFAULT_CHARACTER_LEVEL,
+  MAX_CONSTELLATION,
+  MAX_REFINEMENT,
+  WEAPON_COSTS_LENGTH
+} from "@/lib/genshin"
+import type { CharacterLevel } from "@/lib/genshin"
+
 import { users } from "./auth"
-import { CHARACTER_COSTS_LENGTH, WEAPON_COSTS_LENGTH } from "./constants"
 import { id, timestamps } from "./helpers"
 
 export * from "./auth"
-export * from "./constants"
 
 export const elementEnum = d.pgEnum("element", [
   "pyro",
@@ -121,11 +129,23 @@ export const playerCharacters = d.snakeCase.table(
       .text()
       .notNull()
       .references(() => characters.id),
-    constellation: d.smallint().notNull()
+    constellation: d.smallint().notNull(),
+    level: d
+      .smallint()
+      .$type<CharacterLevel>()
+      .notNull()
+      .default(DEFAULT_CHARACTER_LEVEL)
   },
   (t) => [
     d.primaryKey({ columns: [t.playerId, t.characterId] }),
-    d.check("player_characters_cons", sql`${t.constellation} between 0 and 6`)
+    d.check(
+      "player_characters_cons",
+      sql`${t.constellation} between 0 and ${sql.raw(String(MAX_CONSTELLATION))}`
+    ),
+    d.check(
+      "player_characters_level",
+      sql`${t.level} in (${sql.raw(CHARACTER_LEVELS.join(", "))})`
+    )
   ]
 )
 
@@ -144,9 +164,35 @@ export const playerWeapons = d.snakeCase.table(
   },
   (t) => [
     d.primaryKey({ columns: [t.playerId, t.weaponId] }),
-    d.check("player_weapons_ref", sql`${t.refinement} between 1 and 5`)
+    d.check(
+      "player_weapons_ref",
+      sql`${t.refinement} between 1 and ${sql.raw(String(MAX_REFINEMENT))}`
+    )
   ]
 )
+
+export const settings = d.snakeCase.table(
+  "settings",
+  {
+    id,
+    levelCostThreshold: d.real().notNull().default(2),
+    lowCostLevelBonuses: d.real().array().notNull().default([0, 0, 0]),
+    highCostLevelBonuses: d.real().array().notNull().default([0, 0, 0.5]),
+    ...timestamps
+  },
+  (t) => [
+    d.check(
+      "settings_low_cost_level_bonuses_len",
+      sql`cardinality(${t.lowCostLevelBonuses}) = ${sql.raw(String(CHARACTER_LEVELS.length))}`
+    ),
+    d.check(
+      "settings_high_cost_level_bonuses_len",
+      sql`cardinality(${t.highCostLevelBonuses}) = ${sql.raw(String(CHARACTER_LEVELS.length))}`
+    )
+  ]
+)
+export const SettingsSchema = createSelectSchema(settings)
+export type Settings = typeof settings.$inferSelect
 
 export const matchStatusEnum = d.pgEnum("match_status", [
   "scheduled",

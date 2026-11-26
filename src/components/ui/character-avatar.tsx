@@ -4,7 +4,7 @@ import { cn } from "cn"
 
 import type { Element } from "@/db/schema"
 
-const elementBackgrounds: Record<Element, string> = {
+export const elementBackgrounds: Record<Element, string> = {
   pyro: "bg-orange-500/15",
   hydro: "bg-sky-500/15",
   cryo: "bg-cyan-400/15",

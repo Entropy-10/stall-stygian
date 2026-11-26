@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-import { ChevronDownIcon, LogOutIcon, ShieldIcon } from "lucide-react"
+import { BoxIcon, ChevronDownIcon, LogOutIcon, ShieldIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -23,12 +23,14 @@ export function UserMenu({
   name,
   image,
   roles,
-  staff
+  staff,
+  playerId
 }: {
   name: string
   image?: string | null
   roles: string[]
   staff: boolean
+  playerId: string | null
 }) {
   const router = useRouter()
 
@@ -62,6 +64,18 @@ export function UserMenu({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
+        {playerId && (
+          <>
+            <DropdownMenuLinkItem
+              closeOnClick
+              render={<Link href={`/players/${playerId}/box`} />}
+            >
+              <BoxIcon />
+              My box
+            </DropdownMenuLinkItem>
+            <DropdownMenuSeparator />
+          </>
+        )}
         {staff && (
           <>
             <DropdownMenuLinkItem closeOnClick render={<Link href="/staff" />}>

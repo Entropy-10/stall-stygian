@@ -5,15 +5,18 @@ import * as gdb from "genshin-db"
 import { ENV } from "varlock/env"
 
 import {
-  CHARACTER_COSTS_LENGTH,
-  WEAPON_COSTS_LENGTH,
   characters,
+  playerCharacters,
+  playerWeapons,
   players,
+  settings,
   teams,
   users,
   weapons
 } from "@/db/schema"
+import { CHARACTER_COSTS_LENGTH, WEAPON_COSTS_LENGTH } from "@/lib/genshin"
 
+import { buildBoxRows } from "./boxes"
 import { getCharacterCosts } from "./gsheets"
 import { slugify } from "./helpers"
 import { ELEMENT_TYPE_MAP, WEAPON_TYPE_MAP } from "./mappings"
@@ -114,6 +117,50 @@ const { usersCount, teamsCount, playersCount } = await db.transaction(
 
 console.log(
   `Inserted ${usersCount} users, ${teamsCount} teams and ${playersCount} players`
+)
+
+const insertedSettings = await db
+  .insert(settings)
+  .values({ id: "seed-settings" })
+  .onConflictDoNothing({ target: settings.id })
+  .returning({ id: settings.id })
+
+console.log(`Inserted ${insertedSettings.length} settings row`)
+
+const [allCharacters, allWeapons] = await Promise.all([
+  db.select({ id: characters.id }).from(characters).orderBy(characters.slug),
+  db.select({ id: weapons.id }).from(weapons).orderBy(weapons.slug)
+])
+
+const boxRows = buildBoxRows(
+  playerRows.flatMap((player) => (player.id ? [player.id] : [])),
+  allCharacters.map((character) => character.id),
+  allWeapons.map((weapon) => weapon.id)
+)
+
+const { boxCharactersCount, boxWeaponsCount } = await db.transaction(
+  async (tx) => {
+    const insertedBoxCharacters = await tx
+      .insert(playerCharacters)
+      .values(boxRows.characterRows)
+      .onConflictDoNothing()
+      .returning({ playerId: playerCharacters.playerId })
+
+    const insertedBoxWeapons = await tx
+      .insert(playerWeapons)
+      .values(boxRows.weaponRows)
+      .onConflictDoNothing()
+      .returning({ playerId: playerWeapons.playerId })
+
+    return {
+      boxCharactersCount: insertedBoxCharacters.length,
+      boxWeaponsCount: insertedBoxWeapons.length
+    }
+  }
+)
+
+console.log(
+  `Inserted ${boxCharactersCount} box characters and ${boxWeaponsCount} box weapons`
 )
 
 await db.$client.end()
