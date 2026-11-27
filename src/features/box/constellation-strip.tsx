@@ -10,13 +10,15 @@ const constellations = Array.from(
   (_, index) => String(index)
 )
 
+interface ConstellationStripProps {
+  value: number | null
+  onChange?: (value: number | null) => void
+}
+
 export function ConstellationStrip({
   value,
   onChange
-}: {
-  value: number | null
-  onChange?: (value: number | null) => void
-}) {
+}: ConstellationStripProps) {
   return (
     <ToggleGroup
       aria-label="Constellation"

@@ -10,21 +10,31 @@ import { removeBoxCharacter, setBoxCharacter } from "./actions"
 import { BoxFilters, defaultBoxFilters, matchesBoxFilters } from "./box-filters"
 import { CharacterGrid } from "./character-grid"
 import { getCharacterCost } from "./cost"
-import type { CharacterEntry, OwnedChange } from "./character-grid"
+import type { CharacterEntry, OwnedCharacterChange } from "./character-grid"
 import type { LevelCostSettings } from "./cost"
 import type { OwnedCharacter } from "./queries"
 
 interface OwnedUpdate {
   characterId: string
-  next: OwnedChange
+  changedCharacter: OwnedCharacterChange
 }
 
 function applyOwnedUpdate(
   owned: OwnedCharacter[],
-  { characterId, next }: OwnedUpdate
+  { characterId, changedCharacter }: OwnedUpdate
 ) {
   const rest = owned.filter((entry) => entry.characterId !== characterId)
-  return next ? [...rest, { characterId, ...next }] : rest
+  return changedCharacter
+    ? [...rest, { characterId, ...changedCharacter }]
+    : rest
+}
+
+interface CharacterBoxProps {
+  playerId: string
+  characters: Character[]
+  owned: OwnedCharacter[]
+  levelCosts: LevelCostSettings
+  editable: boolean
 }
 
 export function CharacterBox({
@@ -33,26 +43,23 @@ export function CharacterBox({
   owned,
   levelCosts,
   editable
-}: {
-  playerId: string
-  characters: Character[]
-  owned: OwnedCharacter[]
-  levelCosts: LevelCostSettings
-  editable: boolean
-}) {
+}: CharacterBoxProps) {
   const [filters, setFilters] = useState(defaultBoxFilters)
   const [optimisticOwned, addOptimisticUpdate] = useOptimistic(
     owned,
     applyOwnedUpdate
   )
 
-  function changeOwned(characterId: string, next: OwnedChange) {
+  function changeOwned(
+    characterId: string,
+    changedCharacter: OwnedCharacterChange
+  ) {
     startTransition(async () => {
-      addOptimisticUpdate({ characterId, next })
+      addOptimisticUpdate({ characterId, changedCharacter })
 
       const { error } = await (
-        next
-          ? setBoxCharacter({ playerId, characterId, ...next })
+        changedCharacter
+          ? setBoxCharacter({ playerId, characterId, ...changedCharacter })
           : removeBoxCharacter({ playerId, characterId })
       ).catch(() => ({ error: "Couldn't save the character. Try again." }))
 

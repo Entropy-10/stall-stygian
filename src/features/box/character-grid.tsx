@@ -3,7 +3,7 @@ import type { Character } from "@/db/schema"
 import { CharacterCard, CharacterCardSkeleton } from "./character-card"
 import type { OwnedCharacter } from "./queries"
 
-export type OwnedChange = Omit<OwnedCharacter, "characterId"> | null
+export type OwnedCharacterChange = Omit<OwnedCharacter, "characterId"> | null
 
 export interface CharacterEntry {
   character: Character
@@ -16,7 +16,10 @@ export function CharacterGrid({
   onChange
 }: {
   entries: CharacterEntry[]
-  onChange?: (characterId: string, next: OwnedChange) => void
+  onChange?: (
+    characterId: string,
+    changedCharacter: OwnedCharacterChange
+  ) => void
 }) {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-3">
@@ -24,7 +27,7 @@ export function CharacterGrid({
         <CharacterCard
           key={entry.character.id}
           {...entry}
-          onChange={onChange && ((next) => onChange(entry.character.id, next))}
+          onChange={(val) => onChange?.(entry.character.id, val)}
         />
       ))}
     </div>

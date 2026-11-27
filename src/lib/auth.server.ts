@@ -90,18 +90,20 @@ export async function authorizeSettingsChange() {
 async function canEditPlayerBox(userId: string, playerId: string) {
   const player = await db.query.players.findFirst({
     where: { id: playerId },
-    columns: { userId: true },
-    with: { team: { columns: { captainUserId: true } } }
+    columns: { userId: true }
   })
   if (!player) return false
 
-  if (player.userId === userId || player.team.captainUserId === userId) {
-    return true
-  }
-
-  return await checkPermissions(userId, { settings: ["modify"] })
+  if (userId === player.userId) return true
+  return false
 }
 
+/**
+  Whether the current authenticated user can edit the box for the given
+  player. Used when checking if a user can see the edit view of a box.
+
+  @returns whether the user can edit the box
+**/
 export async function canEditBox(playerId: string) {
   "use cache: private"
   cacheLife("default")
@@ -112,6 +114,13 @@ export async function canEditBox(playerId: string) {
   return await canEditPlayerBox(user.id, playerId)
 }
 
+/**
+  Whether the current authenticated user can edit the box for
+  the given player. Used when modifying a player box.
+
+  @throws {never} unauthorized if the user is not authenticated
+  @throws {never} forbidden if the user is not authorized to edit the box
+**/
 export async function authorizeBoxChange(playerId: string) {
   const user = await getSessionUser()
   if (!user) unauthorized()
