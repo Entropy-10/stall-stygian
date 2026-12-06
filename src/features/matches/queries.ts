@@ -1,6 +1,7 @@
 import "server-only"
 
 import { cacheLife, cacheTag } from "next/cache"
+import { notFound } from "next/navigation"
 
 import { db } from "@/db"
 
@@ -19,4 +20,24 @@ export async function getMatches() {
   })
 }
 
-export type MatchListItem = Awaited<ReturnType<typeof getMatches>>[number]
+export type MatchList = Awaited<ReturnType<typeof getMatches>>
+
+// update cache life time
+export async function getMatch(matchId: string) {
+  "use cache"
+  cacheLife("seconds")
+  cacheTag(`match:${matchId}`)
+
+  const match = await db.query.matches.findFirst({
+    where: { id: matchId },
+    with: {
+      referee: true,
+      team1: { with: { captain: true, players: true } },
+      team2: { with: { captain: true, players: true } }
+    }
+  })
+
+  if (!match) notFound()
+
+  return match
+}

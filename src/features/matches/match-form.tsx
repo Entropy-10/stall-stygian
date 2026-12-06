@@ -12,20 +12,22 @@ import { upsertMatch } from "./actions"
 import { MatchFormSchema } from "./match-form-schema"
 import { useMatchOptions } from "./match-options"
 import type { MatchFormValues } from "./match-form-schema"
-import type { MatchListItem } from "./queries"
+import type { MatchList } from "./queries"
 
-function toFormValues(match?: MatchListItem): MatchFormValues {
+type Match = MatchList[number]
+
+function toFormValues(match?: Match): MatchFormValues {
   return {
     name: match?.name ?? "",
     team1: match?.team1Id ?? "",
     team2: match?.team2Id ?? "",
-    referee: match?.refereeUserId ?? "",
+    referee: match?.refereeId ?? "",
     startDate: match?.startsAt ?? null
   }
 }
 
 interface MatchFormProps {
-  match?: MatchListItem
+  match?: Match
   onSuccess: () => void
 }
 

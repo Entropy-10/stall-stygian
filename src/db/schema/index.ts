@@ -84,6 +84,7 @@ export const weapons = d.snakeCase.table(
 export const WeaponSchema = createSelectSchema(weapons)
 export type Weapon = typeof weapons.$inferSelect
 
+// potentially switch captain to player id instead of user id
 export const teams = d.snakeCase.table("teams", {
   id,
   name: d.text().notNull().unique(),
@@ -149,6 +150,28 @@ export const playerCharacters = d.snakeCase.table(
   ]
 )
 
+// no cascade on player or character deletion to preserve match replays
+export const playerCharactersSnapshots = d.snakeCase.table(
+  "player_characters_snapshots",
+  {
+    matchId: d
+      .text()
+      .notNull()
+      .primaryKey()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    playerId: d
+      .text()
+      .notNull()
+      .references(() => players.id),
+    characterId: d
+      .text()
+      .notNull()
+      .references(() => characters.id),
+    constellation: d.smallint().notNull(),
+    level: d.smallint().$type<CharacterLevel>().notNull()
+  }
+)
+
 export const playerWeapons = d.snakeCase.table(
   "player_weapons",
   {
@@ -171,13 +194,36 @@ export const playerWeapons = d.snakeCase.table(
   ]
 )
 
+// no cascade on player or weapon deletion to preserve match replays
+export const playerWeaponsSnapshots = d.snakeCase.table(
+  "player_weapons_snapshots",
+  {
+    matchId: d
+      .text()
+      .notNull()
+      .primaryKey()
+      .references(() => matches.id, { onDelete: "cascade" }),
+    playerId: d
+      .text()
+      .notNull()
+      .references(() => players.id),
+    weaponId: d
+      .text()
+      .notNull()
+      .references(() => weapons.id),
+    refinement: d.smallint().notNull()
+  }
+)
+
 export const settings = d.snakeCase.table(
   "settings",
   {
     id,
-    levelCostThreshold: d.real().notNull().default(2),
-    lowCostLevelBonuses: d.real().array().notNull().default([0, 0, 0]),
-    highCostLevelBonuses: d.real().array().notNull().default([0, 0, 0.5]),
+    bansPerTeam: d.smallint().notNull(),
+    totalPickTime: d.smallint().notNull(), // seconds
+    levelCostThreshold: d.real().notNull(),
+    lowCostLevelBonuses: d.real().array().notNull(),
+    highCostLevelBonuses: d.real().array().notNull(),
     ...timestamps
   },
   (t) => [
@@ -193,6 +239,19 @@ export const settings = d.snakeCase.table(
 )
 export const SettingsSchema = createSelectSchema(settings)
 export type Settings = typeof settings.$inferSelect
+
+export const settingsSnapshots = d.snakeCase.table("settings_snapshots", {
+  matchId: d
+    .text()
+    .notNull()
+    .primaryKey()
+    .references(() => matches.id, { onDelete: "cascade" }),
+  bansPerTeam: d.smallint().notNull(),
+  totalPickTime: d.smallint().notNull(), // seconds
+  levelCostThreshold: d.real().notNull(),
+  lowCostLevelBonuses: d.real().array().notNull(),
+  highCostLevelBonuses: d.real().array().notNull()
+})
 
 export const matchStatusEnum = d.pgEnum("match_status", [
   "scheduled",
@@ -214,7 +273,7 @@ export const matches = d.snakeCase.table(
       .text()
       .notNull()
       .references(() => teams.id),
-    refereeUserId: d.text().references(() => users.id),
+    refereeId: d.text().references(() => users.id),
     status: matchStatusEnum().notNull(),
     startsAt: d.timestamp({ withTimezone: true }).notNull(),
     ...timestamps
@@ -223,3 +282,51 @@ export const matches = d.snakeCase.table(
 )
 export const MatchSchema = createSelectSchema(matches)
 export type Match = typeof matches.$inferSelect
+
+export const draftActionEnum = d.pgEnum("draft_action", [
+  // any user actions
+  "user:join",
+  "user:leave",
+  // player actions
+  "player:role:change",
+  // team actions
+  "team:ready",
+  // character actions
+  "character:pick",
+  "character:ban",
+  // draft actions
+  "draft:start",
+  "draft:end",
+  "draft:timer:pause",
+  "draft:timer:resume",
+  "draft:undo"
+])
+
+export const draftUserTypeEnum = d.pgEnum("draft_action_user_type", [
+  "player",
+  "referee"
+])
+
+// use $type to specify the payload types once I
+// figure out what each action needs
+export const draftActions = d.snakeCase.table(
+  "draft_actions",
+  {
+    id,
+    sequence: d.integer().notNull(),
+    matchId: d
+      .text()
+      .notNull()
+      .references(() => matches.id),
+    action: draftActionEnum().notNull(),
+    payload: d.jsonb().notNull(),
+    userType: draftUserTypeEnum().notNull(),
+    userId: d
+      .text()
+      .notNull()
+      .references(() => users.id),
+    createdAt: d.timestamp({ withTimezone: true }).defaultNow().notNull()
+  },
+  (t) => [d.unique().on(t.matchId, t.sequence)]
+)
+export type DraftAction = typeof draftActions.$inferSelect

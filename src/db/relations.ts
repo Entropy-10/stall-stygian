@@ -82,7 +82,7 @@ export const relations = defineRelations(schema, (r) => ({
       optional: false
     }),
     referee: r.one.users({
-      from: r.matches.refereeUserId,
+      from: r.matches.refereeId,
       to: r.users.id
     })
   }

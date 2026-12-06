@@ -1,7 +1,8 @@
 "use client"
 
+import Link from "next/link"
+
 import { format } from "date-fns"
-import { ArrowRightIcon } from "lucide-react"
 import type { VariantProps } from "class-variance-authority"
 
 import { createAppColumnHelper, useAppTable } from "@/components/table"
@@ -24,8 +25,11 @@ import type { Match } from "@/db/schema"
 import { useHydrated } from "@/hooks/use-hydrated"
 import { DATE_FORMAT, TIME_FORMAT, utc } from "@/utils/dates"
 
+import { startDraft } from "../draft/actions"
 import { MatchDialog } from "./match-dialog"
-import type { MatchListItem } from "./queries"
+import type { MatchList } from "./queries"
+
+type MatchListItem = MatchList[number]
 
 // TBD not 100% sure on what the action will be for each status
 const statuses: Record<
@@ -112,16 +116,53 @@ const columns = columnHelper.columns([
     meta: { headClassName: "px-4", cellClassName: "px-4 py-3 text-right" },
     cell: (info) => {
       const match = info.row.original
-      const button = (
-        <Button variant="ghost" size="sm">
-          {statuses[match.status].action}
-          <ArrowRightIcon />
-        </Button>
-      )
+      const { action } = statuses[match.status]
 
-      if (match.status !== "scheduled") return button
+      if (match.status === "scheduled") {
+        return (
+          <>
+            <MatchDialog
+              match={match}
+              trigger={
+                <Button variant="ghost" size="sm">
+                  {action}
+                </Button>
+              }
+            />
 
-      return <MatchDialog match={match} trigger={button} />
+            {match.refereeId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => startDraft(match.id)}
+              >
+                Start Draft
+              </Button>
+            )}
+          </>
+        )
+      } else if (match.status === "drafting") {
+        return (
+          <Button
+            variant="ghost"
+            size="sm"
+            nativeButton={false}
+            render={<Link href={`/matches/${match.id}/draft`}>{action}</Link>}
+          />
+        )
+      } else if (match.status === "runs") {
+        return (
+          <Button variant="ghost" size="sm">
+            {action}
+          </Button>
+        )
+      } else if (match.status === "completed") {
+        return (
+          <Button variant="ghost" size="sm">
+            {action}
+          </Button>
+        )
+      }
     }
   })
 ])

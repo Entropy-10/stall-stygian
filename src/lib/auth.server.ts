@@ -127,3 +127,69 @@ export async function authorizeBoxChange(playerId: string) {
 
   if (!(await canEditPlayerBox(user.id, playerId))) forbidden()
 }
+
+async function userIsApartOfDraft(matchId: string, userId: string) {
+  const draftTeam = await db.query.matches.findFirst({
+    where: { id: matchId },
+    with: {
+      referee: {
+        columns: { id: true }
+      },
+      team1: {
+        columns: { id: true },
+        with: { players: { columns: { userId: true } } }
+      },
+      team2: {
+        columns: { id: true },
+        with: { players: { columns: { userId: true } } }
+      }
+    }
+  })
+  if (!draftTeam) return false
+
+  // can view if user is the referee
+  if (draftTeam.referee?.id === userId) return true
+
+  // can view if user is on one of the draft teams
+  const userIsOnTeam1 = draftTeam.team1.players.some((p) => p.userId === userId)
+  const userIsOnTeam2 = draftTeam.team2.players.some((p) => p.userId === userId)
+
+  return userIsOnTeam1 || userIsOnTeam2
+}
+
+async function getUserTeam(userId: string, teamId: string) {
+  const draftTeam = await db.query.teams.findFirst({
+    where: { players: { userId } }
+  })
+  return draftTeam?.id === teamId
+}
+
+export async function canViewDraft(matchId: string) {
+  "use cache: private"
+  cacheLife("default")
+
+  const user = await getSessionUser()
+  if (!user) return unauthorized()
+
+  const hasPermission = await checkPermissions(user.id, { draft: ["join"] })
+  const isApartOfDraft = await userIsApartOfDraft(matchId, user.id)
+  if (!hasPermission || !isApartOfDraft) forbidden()
+}
+
+export async function isMyTeam(teamId: string) {
+  "use cache: private"
+  cacheLife("default")
+
+  const user = await getSessionUser()
+  if (!user) return false
+
+  return await getUserTeam(user.id, teamId)
+}
+
+export async function authorizeRefereeDraftAction(refereeId: string) {
+  const user = await getSessionUser()
+  if (!user) unauthorized()
+
+  const hasPermission = await checkPermissions(user.id, { draft: ["modify"] })
+  if (!hasPermission || refereeId !== user.id) forbidden()
+}

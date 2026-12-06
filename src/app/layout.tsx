@@ -7,6 +7,7 @@ import { Inter } from "next/font/google"
 
 import { DevTools } from "@/components/dev-tools"
 import { Header } from "@/components/header"
+import { Providers } from "@/components/providers"
 import { Toaster } from "@/components/ui/sonner"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -28,9 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
-        <Header />
-        {children}
-        <Toaster />
+        <Providers>
+          <Header />
+          {children}
+          <Toaster />
+        </Providers>
         <DevTools />
       </body>
     </html>

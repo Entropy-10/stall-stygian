@@ -12,10 +12,10 @@ import {
 } from "@/components/ui/dialog"
 
 import { MatchForm } from "./match-form"
-import type { MatchListItem } from "./queries"
+import type { MatchList } from "./queries"
 
 interface MatchDialogProps {
-  match?: MatchListItem
+  match?: MatchList[number]
   trigger: ReactElement
 }
 
