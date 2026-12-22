@@ -99,11 +99,11 @@ async function canEditPlayerBox(userId: string, playerId: string) {
 }
 
 /**
-  Whether the current authenticated user can edit the box for the given
-  player. Used when checking if a user can see the edit view of a box.
-
-  @returns whether the user can edit the box
-**/
+ * Whether the current authenticated user can edit the box for the given
+ * player. Used when checking if a user can see the edit view of a box.
+ *
+ * @returns whether the user can edit the box
+ **/
 export async function canEditBox(playerId: string) {
   "use cache: private"
   cacheLife("default")
@@ -115,12 +115,12 @@ export async function canEditBox(playerId: string) {
 }
 
 /**
-  Whether the current authenticated user can edit the box for
-  the given player. Used when modifying a player box.
-
-  @throws {never} unauthorized if the user is not authenticated
-  @throws {never} forbidden if the user is not authorized to edit the box
-**/
+ * Whether the current authenticated user can edit the box for
+ * the given player. Used when modifying a player box.
+ *
+ * @throws {never} unauthorized if the user is not authenticated
+ * @throws {never} forbidden if the user is not authorized to edit the box
+ **/
 export async function authorizeBoxChange(playerId: string) {
   const user = await getSessionUser()
   if (!user) unauthorized()

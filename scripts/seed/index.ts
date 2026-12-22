@@ -1,6 +1,6 @@
 import "varlock/auto-load"
 
-import { drizzle } from "drizzle-orm/postgres-js"
+import { drizzle } from "drizzle-orm/postgres/neon-ws"
 import * as gdb from "genshin-db"
 import { ENV } from "varlock/env"
 
